@@ -20,6 +20,7 @@ These run in numeric order on the first `chezmoi apply`, and again whenever thei
 | `run_once_02-install-agents.sh` | nvm + Node.js LTS, Claude Code, OpenSpec, herdr (+ its Claude Code integration), Crawl4AI MCP |
 | `run_once_03-generate-ssh-key.sh` | ed25519 SSH key, then switches the chezmoi remote from HTTPS to SSH |
 | `run_once_04-install-android-sdk.sh` | JDK 17, adb, Android SDK command-line tools |
+| `run_once_05-install-minio-client.sh` | MinIO Client (`mc`) into `~/.local/bin`, from a pinned GitHub release with sha256 check. Credentials: `mc alias set <alias> <url>` prompts for the keys |
 
 Each step guards itself, so re-running any script is safe.
 

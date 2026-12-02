@@ -35,6 +35,8 @@ Personal dotfiles managed with chezmoi. Maps source files to `$HOME` using namin
 - `run_once_01-install-system-tools.sh` — zsh, Oh My Zsh, Starship, fzf, zoxide, uv, .NET SDK, Docker CE
 - `run_once_02-install-agents.sh` — nvm, Node.js, Claude Code, OpenSpec, herdr + `herdr integration install claude`, Crawl4AI MCP
 - `run_once_03-generate-ssh-key.sh` — ed25519 SSH key, switches chezmoi remote to SSH
+- `run_once_04-install-android-sdk.sh` — JDK 17, adb, Android SDK command-line tools
+- `run_once_05-install-minio-client.sh` — MinIO Client `mc` to `~/.local/bin`, pinned GitHub release with sha256 check (`dl.min.io/client/mc/` returns 410)
 
 ## Gotchas
 

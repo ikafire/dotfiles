@@ -134,6 +134,9 @@ path+=($ANDROID_HOME/cmdline-tools/latest/bin $ANDROID_HOME/platform-tools)
 # Source bridgewell-claude-code envs
 source ~/.config/bridgewell/envs
 
+# Personal secrets (chezmoi create_ file; values stay local)
+[ -f ~/.config/secrets/envs ] && source ~/.config/secrets/envs
+
 # Init zoxide, should be the last line in zshrc
 path+=($HOME'/.local/bin')
 eval "$(zoxide init zsh)"

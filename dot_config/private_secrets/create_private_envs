@@ -1,0 +1,6 @@
+# 個人機密環境變數，由 ~/.zshrc source。
+# chezmoi 只在這個檔案不存在時建立（create_），之後不會覆蓋；值只填在本機，不進 git。
+
+# GrowX 後台（gymmgr）MCP 的 API Token，在 https://gym.local.bridgewell.com/api-settings 建立。
+# run_once_06 註冊的 gymmgr MCP server 以 "Bearer ${GYMMGR_TOKEN}" 帶入。
+export GYMMGR_TOKEN=""

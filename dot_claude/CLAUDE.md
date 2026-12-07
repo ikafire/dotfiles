@@ -19,10 +19,9 @@ When fetching web content, choose the tool with the best token-efficiency for th
 | Quick fact lookup | **WebSearch** | Least tokens, correct answer, no URL needed |
 | Code examples | **WebSearch** | Synthesized runnable code that fits in context |
 | Deep reference / full page | **WebFetch** with targeted prompt | Only when exhaustive detail is needed |
-| General browsing / gist | **Crawl4AI** (`mcp__crawl4ai__crawl_url`) | Token-efficient but avoid pages with tables or code |
 | Don't know the URL | **WebSearch** | Only option that doesn't require a URL |
 
-**Default to WebSearch** for most tasks — it has the lowest token cost, highest signal-to-noise ratio, and AI-synthesized answers with source links. Only fall back to WebFetch or Crawl4AI when you need the full original page content.
+**Default to WebSearch** for most tasks — it has the lowest token cost, highest signal-to-noise ratio, and AI-synthesized answers with source links. Only fall back to WebFetch when you need the full original page content.
 
 ## Dev Flow
 

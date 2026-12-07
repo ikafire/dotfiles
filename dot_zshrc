@@ -137,7 +137,9 @@ source ~/.config/bridgewell/envs
 # Personal secrets (chezmoi create_ file; values stay local)
 [ -f ~/.config/secrets/envs ] && source ~/.config/secrets/envs
 
+# WSL: open links with the Windows default browser, not the Linux Chrome inside WSL
+[[ -n "$WSL_DISTRO_NAME" ]] && export BROWSER="$HOME/.local/bin/winopen"
+
 # Init zoxide, should be the last line in zshrc
 path+=($HOME'/.local/bin')
 eval "$(zoxide init zsh)"
-

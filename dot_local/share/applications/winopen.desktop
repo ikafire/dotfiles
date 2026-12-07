@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=Windows default browser (winopen)
+Comment=Open links and HTML files with the Windows default handler
+Exec=winopen %u
+NoDisplay=true
+MimeType=x-scheme-handler/http;x-scheme-handler/https;text/html;

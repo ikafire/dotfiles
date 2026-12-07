@@ -1,45 +1,31 @@
+#!/usr/bin/env python3
+"""chezmoi modify_ script for ~/.claude/settings.json.
+
+Claude Code rewrites this file itself (/model, /plugin, voice, autoMode, ...),
+so chezmoi owns only part of it. stdin is the current file, stdout the result.
+
+  MANAGED   Enforced on every apply. Objects are deep-merged, so keys that exist
+            only locally survive (e.g. a private plugin). Arrays and scalars are
+            replaced: removing a permission here removes it locally too.
+  DEFAULTS  Filled in only when the key is missing (a new machine). Local
+            changes such as /model or effort win.
+
+Everything else stays local-only: autoMode, advisorModel, modelSettings, voice,
+private plugins/marketplaces. autoMode lists internal hosts and credential
+paths: never add it here, this repo is public.
+
+Edit MANAGED / DEFAULTS here. Do not `chezmoi add` or `re-add` settings.json:
+that would replace this script with a plain copy of the whole file.
+"""
+import json
+import sys
+
+MANAGED = json.loads(r"""
 {
-  "agentPushNotifEnabled": true,
-  "effortLevel": "xhigh",
-  "enabledPlugins": {
-    "bw-adops@bridgewell-claude-code": true,
-    "bw-bidder@bridgewell-claude-code": true,
-    "bw-cat@bridgewell-claude-code": false,
-    "bw-data@bridgewell-claude-code": true,
-    "bw-devkit@bridgewell-claude-code": true,
-    "bw-gws@bridgewell-claude-code": true,
-    "claude-md-management@claude-plugins-official": true,
-    "csharp-lsp@claude-plugins-official": true,
-    "playwright@claude-plugins-official": true,
-    "skill-creator@claude-plugins-official": true,
-    "slack@claude-plugins-official": true
-  },
   "env": {
-    "BW_DISABLED_HOOKS": "guard-mysql"
+    "BW_DISABLED_HOOKS": "guard-mysql",
+    "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
-  "extraKnownMarketplaces": {
-    "bridgewell-claude-code": {
-      "source": {
-        "source": "git",
-        "url": "git@gitlab.local.bridgewell.com:infrastructure/bridgewell-claude-code.git"
-      }
-    }
-  },
-  "hooks": {
-    "SessionStart": [
-      {
-        "hooks": [
-          {
-            "command": "bash '/home/ikafire/.claude/hooks/herdr-agent-state.sh' session",
-            "timeout": 10,
-            "type": "command"
-          }
-        ],
-        "matcher": "*"
-      }
-    ]
-  },
-  "model": "opus[1m]",
   "permissions": {
     "allow": [
       "Read(/home/ikafire/projects/**)",
@@ -74,7 +60,6 @@
       "Bash(which:*)",
       "Bash(whoami:*)",
       "Bash(date:*)",
-      "Bash(env:*)",
       "Bash(printenv:*)",
       "Bash(basename:*)",
       "Bash(dirname:*)",
@@ -86,11 +71,7 @@
       "Bash(tree:*)",
       "Bash(jq:*)",
       "Bash(yq:*)",
-      "Bash(python:*)",
-      "Bash(python3:*)",
-      "Bash(node:*)",
       "Bash(npm:*)",
-      "Bash(npx:*)",
       "Bash(yarn:*)",
       "Bash(pnpm:*)",
       "Bash(bun:*)",
@@ -110,9 +91,7 @@
       "Bash(az:*)",
       "Bash(curl:*)",
       "Bash(wget:*)",
-      "Bash(ssh:*)",
       "Bash(scp:*)",
-      "Bash(xargs:*)",
       "Bash(sed:*)",
       "Bash(awk:*)",
       "Bash(cut:*)",
@@ -122,7 +101,6 @@
       "Bash(cp:*)",
       "Bash(mv:*)",
       "Bash(ln:*)",
-      "Bash(chmod:*)",
       "Bash(tar:*)",
       "Bash(zip:*)",
       "Bash(unzip:*)",
@@ -175,14 +153,79 @@
     ],
     "defaultMode": "auto"
   },
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "*",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash '/home/ikafire/.claude/hooks/herdr-agent-state.sh' session",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  },
+  "statusLine": {
+    "type": "command",
+    "command": "npx -y ccstatusline@latest",
+    "padding": 0
+  },
+  "enabledPlugins": {
+    "bw-adops@bridgewell-claude-code": true,
+    "bw-bidder@bridgewell-claude-code": true,
+    "bw-cat@bridgewell-claude-code": false,
+    "bw-data@bridgewell-claude-code": true,
+    "bw-devkit@bridgewell-claude-code": true,
+    "bw-gws@bridgewell-claude-code": true,
+    "claude-md-management@claude-plugins-official": true,
+    "csharp-lsp@claude-plugins-official": true,
+    "playwright@claude-plugins-official": true,
+    "skill-creator@claude-plugins-official": true,
+    "slack@claude-plugins-official": true
+  },
+  "extraKnownMarketplaces": {
+    "bridgewell-claude-code": {
+      "source": {
+        "source": "git",
+        "url": "git@gitlab.local.bridgewell.com:infrastructure/bridgewell-claude-code.git"
+      }
+    }
+  }
+}
+""")
+
+DEFAULTS = json.loads(r"""
+{
+  "model": "opus",
+  "effortLevel": "xhigh",
+  "tui": "fullscreen",
+  "agentPushNotifEnabled": true,
   "preferredNotifChannel": "terminal_bell",
   "skipAutoPermissionPrompt": true,
   "skipDangerousModePermissionPrompt": true,
-  "skipWorkflowUsageWarning": true,
-  "statusLine": {
-    "command": "npx -y ccstatusline@latest",
-    "padding": 0,
-    "type": "command"
-  },
-  "tui": "fullscreen"
+  "skipWorkflowUsageWarning": true
 }
+""")
+
+
+def merge(base, over):
+    """Deep-merge over into base, keeping base's key order (Claude Code's)."""
+    out = dict(base)
+    for key, value in over.items():
+        if isinstance(value, dict) and isinstance(out.get(key), dict):
+            out[key] = merge(out[key], value)
+        else:
+            out[key] = value
+    return out
+
+
+raw = sys.stdin.read()
+settings = json.loads(raw) if raw.strip() else {}
+for key, value in DEFAULTS.items():
+    settings.setdefault(key, value)
+settings = merge(settings, MANAGED)
+# Same layout Claude Code writes (2-space indent, trailing newline), so an
+# unchanged file round-trips byte-for-byte and `chezmoi status` stays clean.
+sys.stdout.write(json.dumps(settings, indent=2, ensure_ascii=False) + "\n")

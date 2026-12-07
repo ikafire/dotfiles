@@ -1,0 +1,22 @@
+#!/bin/sh
+# winopen: open URLs and files from WSL with the Windows default handler.
+# Shared by $BROWSER and xdg-open (via winopen.desktop).
+# Uses rundll32 instead of explorer.exe: explorer.exe opens the Documents
+# folder for URLs containing '=' (xdg-utils#242) and cannot resolve Linux paths.
+[ "$#" -gt 0 ] || { echo "usage: winopen <url|path>..." >&2; exit 2; }
+rc=0
+for arg in "$@"; do
+    case "$arg" in file://*) arg=${arg#file://} ;; esac
+    if [ -e "$arg" ]; then
+        # Local file -> percent-encoded file:// URL. A raw Windows path with
+        # spaces reaches FileProtocolHandler still wrapped in quotes and fails.
+        win=$(wslpath -w "$(realpath "$arg")")
+        enc=$(printf '%s' "$win" | sed 's/%/%25/g; s/ /%20/g; s/#/%23/g; s/?/%3F/g; s|\\|/|g')
+        case "$enc" in
+            //*) arg="file:$enc" ;;     # \\wsl.localhost\... -> file://wsl.localhost/...
+            *)   arg="file:///$enc" ;;  # C:\...              -> file:///C:/...
+        esac
+    fi
+    rundll32.exe url.dll,FileProtocolHandler "$arg" || rc=$?
+done
+exit "$rc"
